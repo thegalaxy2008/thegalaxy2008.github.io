@@ -48,11 +48,11 @@ nav a{font-weight:600;font-size:15px;padding:0 12px;line-height:44px;text-decora
 .hello>div>:is(p,h1){color:#fbf1dc;text-shadow:0 1px 14px #050f38b0}
 .hero.slim{min-height:0;padding-bottom:24px}[hidden]{display:none!important}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
-@media(max-width:600px){.hello{grid-template-columns:minmax(0,1fr)}.pola{width:160px;order:-1}nav{display:grid!important;grid-template-columns:repeat(3,auto);border-radius:24px}nav a{padding:0 12px;line-height:42px;text-align:center}.hello{padding-top:22px;gap:16px}}
+@media(max-width:600px){.hello{grid-template-columns:minmax(0,1fr)}.pola{width:160px;order:-1}nav{display:grid!important;grid-template-columns:repeat(4,auto);border-radius:24px}nav a{padding:0 6px;font-size:14px;line-height:42px;text-align:center}.hello{padding-top:22px;gap:16px}}
 </style>
 <header class="hero wrap" id="home">
   <div class="top">
-    <nav aria-label="Main"><a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#awards">Awards</a><a href="#education">Education</a><a href="#music">Music</a></nav>
+    <nav aria-label="Main"><a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#awards">Awards</a><a href="#education">Education</a><a href="#gallery">Gallery</a><a href="#music">Music</a></nav>
     <div><button data-play>Play music</button><button id="mode">Light</button></div>
   </div>
   <div class="hello">
@@ -168,6 +168,37 @@ ul{list-style:none;margin:0;padding:0}
       <li><h3>Simon Fraser University</h3><time>Sep 2026 – May 2030</time><p>Bachelor of Engineering (intended Electronics/Computer)</p><p>GPA: 4.00</p></li>
       <li><h3>Hanoi-Amsterdam High School for the Gifted</h3><p>Mathematics, First Math Specialized Class</p><p>SAT: 1530, IELTS: 8.0</p><p>AP: Calculus BC&nbsp;(5, AB&nbsp;subscore:&nbsp;5), Computer Science A&nbsp;(5), Statistics&nbsp;(4)</p></li>
     </ul>
+  </section>
+
+  <!-- GALLERY: three columns of photos; put new ones in the gallery folder and copy a <button> line -->
+  <style>
+  .wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}.wall>div{display:grid;gap:14px}
+  .wall button{display:block;padding:0;min-height:0;background:none;border-radius:14px;overflow:hidden;cursor:zoom-in}
+  .wall img{display:block;width:100%;height:auto;transition:scale .3s}.wall button:hover img{scale:1.03}
+  #zoom{border:0;padding:0;background:none;max-width:none;max-height:none;cursor:zoom-out}#zoom::backdrop{background:#050f38e6}
+  #zoom img{display:block;max-width:94vw;max-height:92vh;border-radius:12px}
+  #zoom button{position:fixed;top:14px;right:14px}
+  @media(max-width:680px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wall>div{gap:10px}.wall>:last-child{grid-column:1/-1}}
+  </style>
+  <section id="gallery">
+    <h2>My gallery</h2>
+    <div class="wall">
+      <div>
+        <button><img src="gallery/photobooth.jpg" width="600" height="1800" alt="Photo booth strip of a group of friends at the Winter Wishes end of term event" loading="lazy"></button>
+      </div>
+      <div>
+        <button><img src="gallery/bridge.jpg" width="1080" height="810" alt="Four friends taking a selfie in front of a suspension bridge" loading="lazy"></button>
+        <button><img src="gallery/cinema.jpg" width="843" height="1124" alt="Four friends taking a selfie in cinema seats" loading="lazy"></button>
+        <button><img src="gallery/group.jpg" width="1800" height="1350" alt="Large group of students posing together indoors" loading="lazy"></button>
+      </div>
+      <div>
+        <button><img src="gallery/graduation.jpg" width="1800" height="1200" alt="Class graduation photo on the school steps, everyone in gowns holding diplomas" loading="lazy"></button>
+        <button><img src="gallery/costumes.jpg" width="1800" height="1608" alt="Friends posing against a wall with props and costumes, one lying on the floor" loading="lazy"></button>
+        <button><img src="gallery/cards.jpg" width="1800" height="1200" alt="Friends playing cards around a small table" loading="lazy"></button>
+        <button><img src="gallery/dimsum.jpg" width="1800" height="1018" alt="Classmates in school uniform showing off a table full of dim sum" loading="lazy"></button>
+      </div>
+    </div>
+    <dialog id="zoom" aria-label="Photo"><img alt=""><button>Close</button></dialog>
   </section>
 
   <!-- MUSIC: a little radio. The songs are written in the script at the bottom -->
@@ -353,6 +384,11 @@ footer h2{margin-bottom:6px}footer .links{margin:0}
     else if (name) document.getElementById(name)?.scrollIntoView();
   };
   addEventListener('hashchange', route); route();
+
+  // Gallery: click a photo to see it large, click again or press Esc to close
+  const zoom = $('#zoom'), big = zoom.querySelector('img');
+  all('.wall button').forEach(b => b.onclick = () => { const i = b.querySelector('img'); big.src = i.src; big.alt = i.alt; zoom.showModal(); });
+  zoom.onclick = () => zoom.close();
 
   // Dark / light panels, remembered on this device
   const setMode = m => { root.dataset.mode = m; $('#mode').textContent = m === 'night' ? 'Light' : 'Dark'; };
