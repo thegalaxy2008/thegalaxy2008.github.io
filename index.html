@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh Tung Hoang</title>
+<meta name="claude:search" content="Personal portfolio website for an engineering science student, over a snowy pixel-art Christmas village at night. Shows a short introduction, skills, education, projects, experience and awards. Clicking a project opens its own page with details. Visitors can switch dark and light panels, play chill lofi music and copy an email address.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* FONTS: change the two names here and in the link above */
+:root{--title:Lexend,system-ui,sans-serif;--text:"Be Vietnam Pro",system-ui,sans-serif}
+/* 1. COLOURS: change these to change the whole mood */
+:root{color-scheme:dark;--sky1:#0a1a5e;--sky2:#2747ab;--sky3:#6f86c4;--glow:#ffd88a;--hill:#1d3f63;--sea1:#4a8791;--sea2:#17596c;--sea3:#0b1233;--roof:#1c2338;--tile:#4c5570;--wall1:#c9601f;--wall2:#ffc05c;--plaster:#e8d3ae;--leaf1:#0d3a2c;--leaf2:#1f7a3a;--leaf3:#7fc744;--near:#4a1722;--ink:#fff4de;--soft:#c8dacd;--panel:#143a32;--chip:#7c2433;--line:#2f6152;--accent:#ffcb6b;--stars:1}
+:root[data-mode=dusk]{color-scheme:light;--sky1:#a9cbe0;--sky2:#f3cdb4;--sky3:#ffc896;--glow:#fff0c4;--hill:#8f94a8;--sea1:#eab795;--sea2:#5f97a0;--sea3:#0b1233;--roof:#4a5166;--tile:#7f879b;--wall1:#d98a55;--wall2:#ffd796;--plaster:#fff3dd;--leaf1:#2c5b4a;--leaf2:#4c8f56;--leaf3:#a3c766;--near:#7a2231;--ink:#23382f;--soft:#4d6157;--panel:#fffaf0;--chip:#f7dcd5;--line:#ecd5c3;--accent:#a9283a;--stars:0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--sea3)}
+body{margin:0;color:var(--ink);font:16px/1.65 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--title);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:30px}h3{font-size:20px}p{margin:0}a{color:inherit}
+button,.btn{font:600 15px/1 var(--text);color:var(--ink);background:var(--panel);border:0;border-radius:99px;min-height:44px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;text-decoration:none}
+:is(button,.btn):hover{background:var(--chip)}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 2. BACKGROUND: the snowy village is drawn by the script at the bottom -->
+<style>
+#photo{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-2}
+#shade{position:fixed;inset:0;z-index:-1;background:linear-gradient(#050f3866,#050f3833 55%,#050f3800)}
+</style>
+<canvas id="photo" aria-hidden="true"></canvas><div id="shade"></div>
+
+<!-- 3. TOP BAR + HELLO -->
+<style>
+.wrap{width:min(1040px,100% - 32px);margin-inline:auto}
+.top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding-top:18px}
+.top>*{display:flex;gap:4px;flex-wrap:wrap}
+nav{background:var(--panel);border-radius:99px;padding:0 6px}
+nav a{font-weight:600;font-size:15px;padding:0 12px;line-height:44px;text-decoration:none;border-radius:99px}nav a:hover{color:var(--accent)}
+.hero{min-height:100svh;display:flex;flex-direction:column}
+.hello{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;padding-top:clamp(28px,7vh,72px)}
+.hello h1{font-size:clamp(34px,6.4vw,56px);margin:4px 0 14px}
+.hello p{font-size:18px;font-weight:600;max-width:34ch}
+.pola{margin:0;width:clamp(180px,25vw,250px);transform:rotate(3deg);filter:drop-shadow(0 10px 18px #050f3899);transition:transform .4s}
+.pola:hover{transform:rotate(-1deg) translateY(-4px)}
+.pola img{display:block;width:100%;height:auto}
+.hello>div>:is(p,h1){color:#fbf1dc;text-shadow:0 1px 14px #050f38b0}
+.hero.slim{min-height:0;padding-bottom:24px}[hidden]{display:none!important}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+@media(max-width:600px){.hello{grid-template-columns:minmax(0,1fr)}.pola{width:160px;order:-1}nav{display:grid!important;grid-template-columns:repeat(3,auto);border-radius:24px}nav a{padding:0 12px;line-height:42px;text-align:center}.hello{padding-top:22px;gap:16px}}
+</style>
+<header class="hero wrap" id="home">
+  <div class="top">
+    <nav aria-label="Main"><a href="#about">About</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#awards">Awards</a><a href="#education">Education</a><a href="#music">Music</a></nav>
+    <div><button data-play>Play music</button><button id="mode">Light</button></div>
+  </div>
+  <div class="hello">
+    <div>
+      <p>Hello, I am</p>
+      <h1>Minh Tung Hoang</h1>
+      <p>Engineering student at SFU, building small hardware devices and the code that runs them.</p>
+      <div class="links"><button class="mail">Copy email</button><a class="btn" data-link="github">GitHub</a><a class="btn" data-link="linkedin">LinkedIn</a></div>
+    </div>
+    <!-- YOUR PHOTO: change the file name below to use another picture -->
+    <figure class="pola">
+      <img src="gallery_HMT_build_1798631565879.png" width="960" height="1356" alt="Minh Tung Hoang on a football player card: HMT, rated 109, LMF">
+    </figure>
+  </div>
+</header>
+
+<!-- 4. CONTENT -->
+<style>
+main{display:grid;gap:28px;padding-bottom:28px}
+section{background:var(--panel);border-radius:26px;padding:clamp(22px,4vw,44px);scroll-margin-top:20px}
+/* snow lying on top of each card */
+main>section:not(#music){position:relative}
+main>section:not(#music)::before{content:"";position:absolute;top:-8px;left:18px;right:18px;height:24px;border-radius:12px 12px 0 0;pointer-events:none;background:linear-gradient(#f6faff,#f6faff) 0 0/100% 11px no-repeat,radial-gradient(ellipse 15px 10px at 50% 9px,#f6faff 96%,#0000) 0 0/34px 24px repeat-x,radial-gradient(ellipse 12px 15px at 50% 8px,#e3edf8 96%,#0000) 17px 0/68px 24px repeat-x}
+section>h2{margin-bottom:18px}
+.about{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+.about p+p{margin-top:12px}.about h3{margin-bottom:10px}
+ul{list-style:none;margin:0;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;align-content:flex-start}.chips li{background:var(--chip);border-radius:99px;padding:5px 14px;font-weight:600;font-size:14px}
+.chips+h3{margin-top:22px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px}
+.cards article{position:relative}.cards h3 a{text-decoration:none}.cards h3 a::after{content:"";position:absolute;inset:0;border-radius:18px}
+.cards article:hover a{color:var(--accent)}.cards :is(svg,img){transition:transform .25s}.cards article:hover :is(svg,img){transform:translateY(-6px)}.cards h3 a:focus-visible{outline:0}.cards h3 a:focus-visible::after{outline:3px solid var(--accent);outline-offset:6px}
+.cards :is(svg,img){display:block;width:100%;border-radius:18px;margin-bottom:14px}.cards img{height:auto;aspect-ratio:300/190;object-fit:cover}
+.cards p{margin:8px 0 12px;color:var(--soft)}
+.jobs li{padding:16px 0;border-top:1px solid var(--line)}.jobs li:last-child{padding-bottom:0}.jobs p{color:var(--soft);margin-top:4px;max-width:62ch}
+@media(max-width:680px){.about{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.cards{grid-template-columns:minmax(0,1fr);gap:34px}}
+@media(min-width:560px) and (max-width:900px){.cards article{display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px}.cards :is(svg,img){grid-row:1/4}}
+.cards .text{display:block;grid-column:1/-1;border-top:1px solid var(--line);padding-top:26px}.cards .text p{max-width:62ch}
+/* title on the left, date on the right */
+.dated li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;align-items:baseline}.dated li>:not(h3,time){grid-column:1}
+.dated time{color:var(--soft);font-weight:600;font-size:15px;grid-row:1;grid-column:2}
+.awards h3{font-size:17px}
+@media(max-width:600px){.dated li{grid-template-columns:minmax(0,1fr)}.dated time{grid-row:auto;grid-column:1;margin-top:4px}}
+</style>
+<main class="wrap">
+  <section id="about">
+    <div class="about">
+      <div><h2>About me</h2><br>
+        <p>I study Engineering at Simon Fraser University. I love the feeling of everything compiles, which feels refreshing.</p>
+        <p>Right now I'm (almost) daily leetcoding in C++. I'm also learning HTML and CSS as I am doing this website :P.</p>
+        <p>My hobbies are playing video games (efootball, valo), and sports (football, pingpong, swimming).</p>
+      </div>
+      <div>
+        <h3>I work with</h3><ul class="chips"><li>C++</li><li>Python</li><li>PyTorch</li><li>Gradio</li><li>Arduino</li><li>Power supply</li><li>Digital multimeter</li><li>Oscilloscope</li><li>Function generator</li><li>Circuits</li><li>LTspice</li></ul>
+        <h3>I'm learning</h3><ul class="chips"><li>Java</li><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="cards">
+      <article>
+        <img src="console-front.png" width="552" height="376" alt="Cardboard front panel with an LED matrix, an LCD, a joystick and two sensors, in front of a Christmas tree">
+        <h3><a href="#console">Handheld game console</a></h3>
+        <p>A group-built Arduino console with Snake, Dino and Tetris. I made Snake, the wiring and the sensor code shared by all three games.</p>
+        <ul class="chips"><li>C++</li><li>Arduino</li></ul>
+      </article>
+      <article>
+        <img src="banker-machine.jpg" width="1600" height="1032" alt="The banker machine: a black 3D-printed carousel with seven trays of Monopoly money, an LCD and a keypad">
+        <h3><a href="#banker">Monopoly automated banker</a></h3>
+        <p>A team-designed machine that takes in and pays out Monopoly cash. I worked on the input screen, where players enter an amount.</p>
+        <ul class="chips"><li>Arduino</li><li>16x2 LCD</li><li>Keypad</li></ul>
+      </article>
+      <article>
+        <img src="waste-beach.jpg" width="1000" height="667" alt="A beach covered in plastic bags and other waste, with fishing boats behind it">
+        <h3><a href="#waste">AI-powered household waste classification and management system</a></h3>
+        <p>Upload a photo of waste and it names the material and says whether it is organic or recyclable.</p>
+        <ul class="chips"><li>Python</li><li>PyTorch</li><li>Gradio</li></ul>
+      </article>
+      <article class="text">
+        <h3><a href="#website">This website</a></h3>
+        <p>My first website: one page of plain HTML, CSS and JavaScript over a snowy village at night.</p>
+        <ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <ul class="jobs">
+      <li><h3>Event coordinator, Vietnamese Student Association, SFU</h3><p>Worked with other coordinators to plan activities and organize facilities for the Halloween Ice-breaker Event at SFU, with 30+ attendees. Burnaby, BC.</p></li>
+      <li><h3>Intern, FPT Company</h3><p>Helped build and test a customer service chatbot in Python, and lent a hand with cloud systems for clients. Hanoi, Vietnam.</p></li>
+    </ul>
+  </section>
+
+  <section id="awards">
+    <h2>Honors and awards</h2>
+    <ul class="jobs dated awards">
+      <li><h3>USES Excellence Scholarship</h3><time>Mar 2026</time><p>Simon Fraser University (up to $140,000 CAD)</p></li>
+      <li><h3>International Scholar Award</h3><time>Feb 2026</time><p>University of Toronto (offered, up to $100,000)</p></li>
+      <li><h3>AP Scholar</h3><time>Jul 2025</time><p>College Board</p></li>
+      <li><h3>Second Prize</h3><time>Feb 2023</time><p>Provincial Excellent Student Contest in Mathematics</p></li>
+      <li><h3>Distinction &amp; Honor Roll</h3><time>Jan 2023</time><p>Canadian Intermediate Mathematics Contest</p></li>
+      <li><h3>AMC 10</h3><time>Jan 2023</time><p>Third-highest score in school (top 5%)</p></li>
+    </ul>
+  </section>
+
+  <section id="education">
+    <h2>Education</h2>
+    <ul class="jobs dated">
+      <li><h3>Simon Fraser University</h3><time>Sep 2026 – May 2030</time><p>Bachelor of Engineering (intended Electronics/Computer)</p><p>GPA: 4.00</p></li>
+      <li><h3>Hanoi-Amsterdam High School for the Gifted</h3><p>Mathematics, First Math Specialized Class</p><p>SAT: 1530, IELTS: 8.0</p><p>AP: Calculus BC&nbsp;(5, AB&nbsp;subscore:&nbsp;5), Computer Science A&nbsp;(5), Statistics&nbsp;(4)</p></li>
+    </ul>
+  </section>
+
+  <!-- MUSIC: a little radio. The songs are written in the script at the bottom -->
+  <style>
+  #music{--wood:#5b2f24;--wood2:#43211b;--brass:#c9a164;--cream:#f5e6c8;--green:#24443b;--water:#4fd0c5;--brown:#4a2a1e;
+    color:var(--cream);background:repeating-linear-gradient(91deg,#0000 0 46px,#0002 47px 49px),linear-gradient(var(--wood),var(--wood2));border:3px solid var(--brass);padding:12px;overflow:hidden}
+  #music button{background:none;color:inherit;padding:0;justify-content:center}
+  .intro{padding:8px 12px 16px;font-size:18px;font-weight:600;text-align:center;text-wrap:balance}
+  .screen{position:relative;height:clamp(300px,38vw,390px);border:2px solid var(--brass);border-radius:50%/14%;border-bottom-left-radius:6px;border-bottom-right-radius:6px;overflow:hidden;background:#0a1a5e}
+  .screen canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  .screen h2{position:absolute;inset:23% 5% auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(34px,13vw,150px);font-size:clamp(33px,8.4vw,84px);line-height:1;text-transform:uppercase;color:#c8453c;-webkit-text-stroke:5px #ffe7b8;paint-order:stroke fill;filter:drop-shadow(0 -4px 0 #fff) drop-shadow(0 4px 0 #3b1220)}
+  .screen h2 span:first-child{text-align:right}
+  .lights{display:flex;position:relative;margin:4px -12px 0;height:52px}
+  .lights::before{content:"";position:absolute;inset:0 0 auto;height:20px;z-index:1;background:repeating-linear-gradient(62deg,#2f7a50 0 3px,#0000 3px 8px),repeating-linear-gradient(118deg,#1f5a3c 0 3px,#0000 3px 7px),linear-gradient(#0000 6px,#17452f 6px 14px,#0000 14px)}
+  .lights i{flex:1;height:14px;border-bottom:2px solid #2b1510;border-radius:0 0 50% 50%;position:relative}
+  .lights i::after{content:"";position:absolute;z-index:2;left:50%;top:18px;width:15px;height:18px;margin-left:-8px;border-radius:45%;background:linear-gradient(#ffdf96,#f0763a);box-shadow:0 0 calc(8px + 16px*var(--beat,0)) #ffb14a}
+  .lights i:nth-child(3n+1)::after{background:linear-gradient(#ff9a8c,#d6343a)}.lights i:nth-child(3n)::after{background:linear-gradient(#a6f0b4,#2f9a5a)}
+  .plate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(10px,5vw,56px);align-items:center;max-width:780px;margin:0 auto;padding:clamp(12px,3vw,26px) clamp(12px,4vw,44px);color:var(--brown);background:linear-gradient(#f8ecd2,#ead3a8);border-radius:clamp(28px,6vw,60px);box-shadow:inset 0 0 0 3px #fff6e0,inset 0 0 0 5px var(--brass),0 8px 0 #2b1510}
+  .deck{position:relative;width:100%;max-width:270px;aspect-ratio:1;margin:auto}
+  .deck>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  #disc,#arm{transform-box:view-box}#disc{transform-origin:100px 100px}#arm{transform-origin:172px 168px;transform:rotate(60deg);transition:transform .5s}
+  #music .deck button{position:absolute;translate:-50% -50%}
+  #music #play{left:50%;top:50%;width:46px;height:46px;min-height:0;color:var(--brown);background:radial-gradient(circle at 40% 30%,#fff,#d9cbb8);box-shadow:0 0 0 4px var(--water)}
+  #play svg{width:18px;fill:currentColor}#play .pause,.on #play .go{display:none}.on #play .pause{display:block}
+  #music .pick{width:34px;height:34px;min-height:0;font-size:13px}
+  #music .pick:hover{background:#0001}#music .pick[aria-pressed=true]{background:var(--brown);color:var(--cream)}
+  .tubes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px clamp(3px,1vw,10px);padding:clamp(10px,2vw,18px) clamp(6px,1.6vw,16px) 8px;background:linear-gradient(#2f574b,#1b352e);border:3px solid #8d693b;border-radius:12px;color:var(--cream);font:600 11px/1.3 var(--text);text-align:center}
+  .tubes em{font:12px/1 "Segoe UI Symbol",sans-serif}
+  .tube{position:relative;height:clamp(100px,17vw,165px);width:min(100%,22px);margin:auto;border:2px solid var(--brass);border-radius:99px;background:repeating-linear-gradient(#efe4cf 0 14px,#d8cab0 15px);overflow:hidden}
+  .tube i{position:absolute;inset:0;background:linear-gradient(#b8fff2,var(--water) 12%,#239a9c);transform:translateY(calc(100% - 100%*var(--l,.06)))}
+  .tube b{position:absolute;left:50%;bottom:calc((100% - 10px)*var(--p,.06));width:10px;height:10px;margin-left:-5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffc49a,#a9432b)}
+  .desk{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;padding:24px clamp(4px,3vw,30px) 14px}
+  .ticket{justify-self:start;background:var(--cream);color:var(--brown);border-left:6px dotted var(--wood);padding:8px 18px;border-radius:4px;rotate:-2deg;font:600 17px/1.4 var(--title)}
+  .keys{display:flex;gap:6px;padding:5px;border:2px solid var(--brass);border-radius:99px;background:var(--green)}
+  #music .keys button{width:58px;height:52px}#music .keys button:hover{background:#ffffff1f}
+  .keys svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  #music .keys [aria-pressed=true]{background:var(--cream);color:var(--green)}
+  .vol{justify-self:end;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
+  .vol input{width:140px;height:44px;margin:0;accent-color:var(--water);cursor:pointer}
+  @media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr);justify-items:center}.desk>*{justify-self:center}.keys{order:-1}}
+  @media(max-width:480px){#music{padding:7px}.lights{margin-inline:-7px}.lights i:nth-child(n+8){display:none}#music .pick{width:30px;height:30px}.tubes{font-size:10px}.tubes span:nth-of-type(even){visibility:hidden}#music #play{width:44px;height:44px}}
+  </style>
+  <section id="music" aria-labelledby="music-title">
+    <p class="intro">Below is some chill music. Press play and enjoy it while you look around.</p>
+    <div class="screen"><canvas id="scene" aria-hidden="true"></canvas><h2 id="music-title"><span>Chill</span> <span>music</span></h2></div>
+    <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="plate">
+      <div class="deck">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="103" r="74" fill="#a58a63"/><circle cx="100" cy="100" r="74" fill="#efe7da"/><circle cx="100" cy="100" r="70" fill="none" stroke="#cdbfa9" stroke-width="2"/>
+          <g id="disc"><circle cx="100" cy="100" r="64" fill="#5a1f22"/><g fill="none" stroke="#7d3834"><circle cx="100" cy="100" r="59"/><circle cx="100" cy="100" r="34"/></g>
+            <path d="M100 100 78 40a64 64 0 0 1 28-4zM100 100l22 60a64 64 0 0 1-28 4z" fill="#fff" opacity=".13"/>
+            <g fill="none" stroke="#f3deb0" stroke-width="2" stroke-linecap="round"><path id="flake" d="M100 44v22M90.500 49.500l19 11M109.500 49.500l-19 11"/><use href="#flake" transform="rotate(180 100 100)"/></g><g fill="#e9c98d"><path id="fir" transform="rotate(90 100 100)" d="m100 42 7 9h-4l6 9H91l6-9h-4zM98.500 60h3v5h-3z"/><use href="#fir" transform="rotate(180 100 100)"/></g></g>
+          <g id="arm"><path d="M172 168 115.300 114.400" stroke="#8d7f70" stroke-width="5" stroke-linecap="round"/><path d="M172 168 115.300 114.400" stroke="#fffaf0" stroke-width="2"/><path d="m124 123-9-9" stroke="#239a9c" stroke-width="10" stroke-linecap="round"/></g>
+          <circle cx="172" cy="168" r="13" fill="#6b5a4c"/><circle cx="172" cy="167" r="11" fill="#f6eee0"/><circle cx="172" cy="167" r="4" fill="#4fd0c5"/>
+        </svg>
+        <button id="play" aria-label="Play"><svg class="go" viewBox="0 0 20 20"><path d="M5 2v16l13-8z"/></svg><svg class="pause" viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+      </div>
+      <div class="tubes" aria-hidden="true"></div>
+    </div>
+    <div class="desk">
+      <p class="ticket" id="track" aria-live="polite"></p>
+      <div class="keys"><button id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M5 4v16M20 4v16L9 12z"/></svg></button><button id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M19 4v16M4 4v16l11-8z"/></svg></button><button id="repeat" aria-label="Repeat this song" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button></div>
+      <label class="vol">Volume <input id="volume" type="range" min="0" max="100" value="60"></label>
+    </div>
+  </section>
+
+  <!-- PROJECT PAGES: one <section data-page> each -->
+  <style>
+  .lead{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;margin:26px 0 34px}
+  .lead h1{font-size:clamp(30px,4.6vw,42px);margin-bottom:14px}.lead p{margin-bottom:18px}.lead :is(svg,img){display:block;width:100%;height:auto;border-radius:20px}
+  .info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}.info h2{font-size:22px;margin-bottom:10px}
+  .info p+.dots{margin-top:12px}
+  .dots li{padding:8px 0;border-top:1px solid var(--line)}
+  .shots{display:flex;gap:18px;margin:32px 0 26px}.shots figure{flex:var(--r) 1 0;margin:0}
+  .shots img{display:block;width:100%;height:auto;border-radius:16px}.shots figcaption{margin-top:8px;color:var(--soft);font-size:15px}
+  @media(max-width:680px){.shots{flex-direction:column}.shots figure{flex:none}}
+  .flow{margin-top:32px}.flow h2{font-size:22px;margin-bottom:8px}.flow p{color:var(--soft);margin-bottom:18px}
+  .flow svg{display:block;width:100%;height:auto}.flow .tall{display:none;max-width:400px;margin:auto}
+  .flow rect{fill:var(--chip)}.flow .g{fill:none;stroke:var(--line);stroke-width:2}
+  .flow text{font:14px var(--text);fill:var(--ink);text-anchor:middle}.flow .b{font-weight:600;font-size:16px}.flow .l{text-anchor:start}
+  .flow .a{fill:none;stroke:var(--accent);stroke-width:2}.flow marker path{fill:var(--accent)}
+  .flow .tall text{font-size:13px}.flow .tall .b{font-size:15px}
+  @media(max-width:820px){.flow .wide{display:none}.flow .tall{display:block}}
+  .demo{margin-top:32px}.demo h2{font-size:22px;margin-bottom:12px}.demo p{margin-top:8px;color:var(--soft);font-size:15px}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:680px){.videos{grid-template-columns:minmax(0,1fr)}}
+  .video{display:block;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b1233}
+  .video :is(img,iframe){position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+  .video svg{position:absolute;left:50%;top:50%;width:80px;translate:-50% -50%;transition:scale .2s}.video:hover svg{scale:1.1}
+  .shots.after{margin-top:0}
+  .lead.solo{grid-template-columns:minmax(0,1fr)}.lead.solo p{max-width:62ch}.info.last{margin-bottom:32px}
+  .code{margin-top:20px}
+  .back{background:var(--chip)}.back:hover{background:var(--line)}
+  @media(max-width:680px){.lead,.info{grid-template-columns:minmax(0,1fr)}.lead .pic{order:-1}}
+  </style>
+  <section data-page="console" hidden>
+    <div class="lead"><div><h1>Handheld game console</h1><p>An Arduino handheld that plays Snake, Dino and Tetris, built as a group project for ENSC 151 at SFU.</p><ul class="chips"><li>C++</li><li>Arduino</li><li>Sensors</li></ul></div><div class="pic"></div></div>
+    <div class="info"><div><h2>What I made</h2><ul class="dots"><li>The Snake game</li><li>The wiring</li><li>The sensor code shared by all three games</li></ul></div><div><h2>The three games</h2><ul class="dots"><li>Snake</li><li>Dino</li><li>Tetris</li></ul></div></div>
+    <!-- FLOWCHART: drawn twice, wide for computers and tall for phones -->
+    <div class="flow"><h2>How it works</h2>
+      <p>Inputs feed the menu, the menu starts a game, and the game drives the outputs.</p>
+      <svg class="wide" viewBox="0 0 920 460" role="img" aria-label="Flowchart. The joystick and buttons go to the menu, which picks a game: Snake by Minh, Dino by Mahdi or Tetris by Jesse. The games take readings from the gyroscope, temperature and light sensors. They drive the LED matrix, the LCD for menu and score, the buzzer, and data logging over USB or WiFi, which feeds a server and leaderboard."><rect x="1" y="40" width="189" height="90" rx="12"/><text x="95.5" y="82" class="b">Menu</text><text x="95.5" y="101">picks a game</text><rect x="1" y="250" width="189" height="90" rx="12"/><text x="95.5" y="292" class="b">Joystick and buttons</text><text x="95.5" y="311">buttons file</text><rect x="250" y="10" width="410" height="150" rx="16" class="g"/><text x="268" y="39" class="b l">Games</text><rect x="250" y="230" width="410" height="130" rx="16" class="g"/><text x="268" y="259" class="b l">Sensors file</text><rect x="268" y="62" width="118" height="76" rx="12"/><text x="327" y="97" class="b">Snake</text><text x="327" y="116">Minh</text><rect x="396" y="62" width="118" height="76" rx="12"/><text x="455" y="97" class="b">Dino</text><text x="455" y="116">Mahdi</text><rect x="524" y="62" width="118" height="76" rx="12"/><text x="583" y="97" class="b">Tetris</text><text x="583" y="116">Jesse</text><rect x="268" y="278" width="118" height="58" rx="12"/><text x="327" y="312" class="t">Gyroscope</text><rect x="396" y="278" width="118" height="58" rx="12"/><text x="455" y="312" class="t">Temperature</text><rect x="524" y="278" width="118" height="58" rx="12"/><text x="583" y="312" class="t">Light</text><rect x="720" y="10" width="199" height="72" rx="12"/><text x="819.5" y="43" class="b">LED matrix</text><text x="819.5" y="62">display file</text><rect x="720" y="98" width="199" height="72" rx="12"/><text x="819.5" y="131" class="b">LCD</text><text x="819.5" y="150">menu and score</text><rect x="720" y="186" width="199" height="72" rx="12"/><text x="819.5" y="219" class="b">Buzzer</text><text x="819.5" y="238">buzzer file</text><rect x="720" y="274" width="199" height="72" rx="12"/><text x="819.5" y="307" class="b">Data logging</text><text x="819.5" y="326">USB or WiFi</text><rect x="720" y="387" width="199" height="72" rx="12"/><text x="819.5" y="420" class="b">Server and UI</text><text x="819.5" y="439">leaderboard</text><defs><marker id="tipw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs><path class="a" d="M95 250V131" marker-end="url(#tipw)"/><path class="a" d="M190 85H249" marker-end="url(#tipw)"/><path class="a" d="M455 230V161" marker-end="url(#tipw)"/><path class="a" d="M660 85H690M690 46V310"/><path class="a" d="M690 46H719" marker-end="url(#tipw)"/><path class="a" d="M690 134H719" marker-end="url(#tipw)"/><path class="a" d="M690 222H719" marker-end="url(#tipw)"/><path class="a" d="M690 310H719" marker-end="url(#tipw)"/><path class="a" d="M820 346V386" marker-end="url(#tipw)"/><text x="467" y="201" class="l">readings</text></svg>
+      <svg class="tall" viewBox="0 0 320 762" role="img" aria-label="Flowchart. The joystick and buttons go to the menu, which picks a game: Snake by Minh, Dino by Mahdi or Tetris by Jesse. The games take readings from the gyroscope, temperature and light sensors. They drive the LED matrix, the LCD for menu and score, the buzzer, and data logging over USB or WiFi, which feeds a server and leaderboard."><rect x="16" y="1" width="264" height="56" rx="12"/><text x="148" y="26" class="b">Joystick and buttons</text><text x="148" y="45">buttons file</text><rect x="16" y="85" width="264" height="56" rx="12"/><text x="148" y="110" class="b">Menu</text><text x="148" y="129">picks a game</text><rect x="1" y="169" width="295" height="116" rx="16" class="g"/><text x="19" y="198" class="b l">Games</text><rect x="1" y="321" width="295" height="94" rx="16" class="g"/><text x="19" y="350" class="b l">Sensors file</text><rect x="12" y="209" width="88" height="62" rx="12"/><text x="56" y="237" class="b">Snake</text><text x="56" y="256">Minh</text><rect x="104" y="209" width="88" height="62" rx="12"/><text x="148" y="237" class="b">Dino</text><text x="148" y="256">Mahdi</text><rect x="196" y="209" width="88" height="62" rx="12"/><text x="240" y="237" class="b">Tetris</text><text x="240" y="256">Jesse</text><rect x="12" y="361" width="88" height="42" rx="12"/><text x="56" y="387" class="t">Gyroscope</text><rect x="104" y="361" width="88" height="42" rx="12"/><text x="148" y="387" class="t">Temperature</text><rect x="196" y="361" width="88" height="42" rx="12"/><text x="240" y="387" class="t">Light</text><rect x="16" y="443" width="264" height="52" rx="12"/><text x="148" y="466" class="b">LED matrix</text><text x="148" y="485">display file</text><rect x="16" y="505" width="264" height="52" rx="12"/><text x="148" y="528" class="b">LCD</text><text x="148" y="547">menu and score</text><rect x="16" y="567" width="264" height="52" rx="12"/><text x="148" y="590" class="b">Buzzer</text><text x="148" y="609">buzzer file</text><rect x="16" y="629" width="264" height="52" rx="12"/><text x="148" y="652" class="b">Data logging</text><text x="148" y="671">USB or WiFi</text><rect x="16" y="709" width="264" height="52" rx="12"/><text x="148" y="732" class="b">Server and UI</text><text x="148" y="751">leaderboard</text><defs><marker id="tipt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 10 5 0 10z"/></marker></defs><path class="a" d="M148 57V84" marker-end="url(#tipt)"/><path class="a" d="M148 141V168" marker-end="url(#tipt)"/><path class="a" d="M148 321V286" marker-end="url(#tipt)"/><path class="a" d="M296 240H311V655"/><path class="a" d="M311 469H281" marker-end="url(#tipt)"/><path class="a" d="M311 531H281" marker-end="url(#tipt)"/><path class="a" d="M311 593H281" marker-end="url(#tipt)"/><path class="a" d="M311 655H281" marker-end="url(#tipt)"/><path class="a" d="M148 681V708" marker-end="url(#tipt)"/><text x="160" y="308" class="l">readings</text></svg>
+    </div>
+    <!-- VIDEO: the code after v= in a YouTube address goes in all three places -->
+    <div class="demo"><h2>Demos</h2>
+      <div class="videos">
+        <div><a class="video" data-video="vZxHNr9N24g" href="https://www.youtube.com/watch?v=vZxHNr9N24g" target="_blank" rel="noopener" aria-label="Play video: overview of the console, its parts and sensors"><img src="https://i.ytimg.com/vi/vZxHNr9N24g/maxresdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#a8283a" stroke="#ffe7b8" stroke-width="3"/><path d="M32 24v32l26-16z" fill="#fff4de"/></svg></a><p>Overview of the console, its parts and sensors</p></div>
+        <div><a class="video" data-video="9YyoDD1Y34w" href="https://www.youtube.com/watch?v=9YyoDD1Y34w" target="_blank" rel="noopener" aria-label="Play video: demo of each game"><img src="https://i.ytimg.com/vi/9YyoDD1Y34w/maxresdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#a8283a" stroke="#ffe7b8" stroke-width="3"/><path d="M32 24v32l26-16z" fill="#fff4de"/></svg></a><p>Demo of each game</p></div>
+      </div>
+    </div>
+    <!-- PHOTOS: --r is width divided by height, so the row lines up without cropping -->
+    <div class="shots">
+      <figure style="--r:1.823"><img src="console-wiring.png" width="598" height="328" alt="Arduino, breadboard, LCD, LED matrix, joystick and sensors wired together on a table"><figcaption>Wiring the parts together</figcaption></figure>
+      <figure style="--r:1.293"><img src="console-case.png" width="574" height="444" alt="The console in its box, with a cardboard top and marble-patterned sides"><figcaption>The console in its case</figcaption></figure>
+    </div>
+  </section>
+  <section data-page="banker" hidden>
+    <div class="lead"><div><h1>Monopoly automated banker</h1><p>A machine that takes in and pays out Monopoly cash, so no player has to be the banker. Designed by a team of eight.</p><ul class="chips"><li>Arduino</li><li>16x2 LCD</li><li>Keypad</li></ul><a class="btn back code" href="https://github.com/FelixKongyuy/monopolydealer" target="_blank" rel="noopener">See the code on GitHub</a></div><div class="pic"></div></div>
+    <div class="info"><div><h2>What I worked on</h2><p>The player interface: what players read on the LCD and press on the keypad.</p><ul class="dots"><li>Menus to withdraw, deposit, or pay and get change</li><li>Typing an amount, fixing a digit and confirming it</li><li>The code that runs the 4x4 keypad and the 16x2 LCD</li></ul></div><div><h2>Parts of the machine</h2><ul class="dots"><li>16x2 LCD, membrane keypad and button</li><li>Sensors to identify each bill</li><li>Motors to move the cash</li><li>Speakers and a battery</li><li>3D-printed casing</li></ul></div></div>
+    <div class="demo"><h2>Demo and first prototype</h2></div>
+    <!-- MEDIA: --r is width divided by height, so the row lines up without cropping -->
+    <div class="shots after">
+      <figure style="--r:1.778"><a class="video" data-video="QBrqPMXTQrM" href="https://www.youtube.com/watch?v=QBrqPMXTQrM" target="_blank" rel="noopener" aria-label="Play video: demo of the Monopoly banker"><img src="https://i.ytimg.com/vi/QBrqPMXTQrM/maxresdefault.jpg" alt="" loading="lazy"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="38" fill="#a8283a" stroke="#ffe7b8" stroke-width="3"/><path d="M32 24v32l26-16z" fill="#fff4de"/></svg></a><figcaption>Demo video</figcaption></figure>
+      <figure style="--r:0.750"><img src="banker-prototype.jpg" width="900" height="1200" alt="A lit LCD held in front of a tangle of jumper wires, next to a 4x4 keypad"><figcaption>First wiring prototype: LCD and keypad</figcaption></figure>
+    </div>
+  </section>
+  <section data-page="waste" hidden>
+    <div class="lead"><div><h1>AI-powered household waste classification and management system</h1><p>A web app that looks at a photo of waste and says what it is and which group it belongs to.</p><ul class="chips"><li>Python</li><li>PyTorch</li><li>Gradio</li></ul><div class="links"><a class="btn back" href="https://hmtung2008-demo-for-waste-classification.hf.space/" target="_blank" rel="noopener">Try the live demo</a><a class="btn back" href="https://github.com/thegalaxy2008/waste-classification" target="_blank" rel="noopener">See the code on GitHub</a></div></div><div class="pic"></div></div>
+    <div class="info"><div><h2>What it does</h2><ul class="dots"><li>Takes a photo of waste</li><li>Picks one of ten types: battery, biological, cardboard, clothes, glass, metal, paper, plastic, shoes or trash</li><li>Says whether it is organic or recyclable</li></ul></div><div><h2>How it is built</h2><ul class="dots"><li>Two ResNet50 image models, one for each answer</li><li>Transfer learning in PyTorch, on two public Kaggle datasets</li><li>TinyVGG, MobileNetV2 and EfficientNet set up as alternatives</li><li>A Gradio page for the demo</li></ul></div></div>
+    <div class="demo"><h2>Demo</h2></div>
+    <div class="shots after">
+      <figure style="--r:2.646"><img src="waste-demo-input.png" width="418" height="158" alt="The demo page with a photo of a bucket of used batteries"><figcaption>The photo that goes in</figcaption></figure>
+      <figure style="--r:2.563"><img src="waste-demo-output.png" width="405" height="158" alt="The two answers on the demo page: battery, recycleable"><figcaption>The two answers that come out</figcaption></figure>
+    </div>
+  </section>
+  <section data-page="website" hidden>
+    <div class="lead solo"><div><h1>This website</h1><p>My first website, and how I am learning to build for the web.</p><ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul></div></div>
+    <div class="info last"><div><h2>What it does</h2><ul class="dots"><li>Opens each project on its own page</li><li>Switches between dark and light panels</li><li>Plays four lofi songs generated by the browser</li><li>Fits phones and laptops</li></ul></div><div><h2>How it is built</h2><p>Plain HTML, CSS and JavaScript with no framework. The project pages live in the same file, and the script shows the one named in the address.</p></div></div>
+  </section>
+</main>
+
+<style>
+footer{background:var(--near);color:#f2f0e4;padding:36px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center}
+footer h2{margin-bottom:6px}footer .links{margin:0}
+</style>
+<footer><div class="wrap"><div><h2>Say hi</h2><p><a id="addr"></a></p></div>
+<div class="links"><button class="mail">Copy email</button><a class="btn" data-link="github">GitHub</a><a class="btn" data-link="linkedin">LinkedIn</a></div></div></footer>
+
+<script>
+{
+  // 5. YOUR LINKS: edit these three lines
+  const me = {
+    email: 'mth10@sfu.ca',
+    github: 'https://github.com/thegalaxy2008',
+    linkedin: 'https://www.linkedin.com/in/minh-tung-hoang-6a2822401/',
+  };
+  const $ = s => document.querySelector(s), all = s => document.querySelectorAll(s), root = document.documentElement;
+  $('#addr').textContent = me.email; $('#addr').href = 'mailto:' + me.email;
+  all('[data-link]').forEach(a => { a.href = me[a.dataset.link]; a.target = '_blank'; a.rel = 'noopener'; });
+  all('.mail').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(me.email); b.textContent = 'Copied'; }
+    catch { b.textContent = me.email; }
+    setTimeout(() => b.textContent = 'Copy email', 2500);
+  });
+
+  // Project pages: #console, #banker and #website each show their own page
+  const pages = [...all('[data-page]')], home = [...all('main > section:not([data-page]), .hello')];
+  pages.forEach((p, i) => {
+    const card = $(`.cards a[href="#${p.dataset.page}"]`).closest('article'), next = pages[(i + 1) % pages.length];
+    p.querySelector('.pic')?.append(card.querySelector('svg, img').cloneNode(true));
+    p.insertAdjacentHTML('afterbegin', '<a class="btn back" href="#projects">Back to projects</a>');
+    p.insertAdjacentHTML('beforeend', `<a class="btn back" href="#${next.dataset.page}">Next: ${next.querySelector('h1').textContent}</a>`);
+  });
+  const route = () => {
+    const name = location.hash.slice(1), page = pages.find(p => p.dataset.page === name);
+    home.forEach(e => e.hidden = !!page);
+    pages.forEach(p => p.hidden = p !== page);
+    $('.hero').classList.toggle('slim', !!page);
+    document.title = page ? page.querySelector('h1').textContent + ' · Minh Tung Hoang' : 'Minh Tung Hoang';
+    if (page) scrollTo({top: 0, behavior: 'instant'});
+    else if (name) document.getElementById(name)?.scrollIntoView();
+  };
+  addEventListener('hashchange', route); route();
+
+  // Dark / light panels, remembered on this device
+  const setMode = m => { root.dataset.mode = m; $('#mode').textContent = m === 'night' ? 'Light' : 'Dark'; };
+  let saved = null;
+  try { saved = localStorage.getItem('look'); } catch {}
+  setMode(saved === 'dusk' ? 'dusk' : 'night');
+  $('#mode').onclick = () => {
+    const m = root.dataset.mode === 'night' ? 'dusk' : 'night';
+    setMode(m); try { localStorage.setItem('look', m); } catch {}
+  };
+
+  // Snowy village, drawn in big pixels. Used behind the page and on the radio's screen
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const rnd = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const village = (w, h) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), box = (x, y, bw, bh, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(bw)), Math.max(1, Math.round(bh))); };
+    const land = Math.round(h * .62), s = Math.max(.75, Math.min(h / 130, w / 130));
+    ['#0b1233','#0f183d','#152048','#1d2a55','#283763','#364672'].forEach((col, i) => box(0, land * i / 6, w, land / 6 + 1, col));
+    for (let i = 0; i < w * h / 160; i++) { g.globalAlpha = .35 + rnd(i) * .6; box(rnd(i + .3) * w, rnd(i + .6) * land * .8, 1, 1, '#fff6dc'); }
+    g.globalAlpha = 1;
+    for (let x = 0; x < w; x++) { // far and near mountains
+      const a = x / s, far = (13 + 8 * Math.sin(a * .06 + 1) + 5 * Math.sin(a * .13)) * s, near = (5 + 4 * Math.sin(a * .09 + 4)) * s;
+      box(x, land - far, 1, far + 1, '#4a5c86'); box(x, land - far, 1, 2 * s, '#8b9cc0'); box(x, land - near, 1, near + 1, '#33476b');
+    }
+    const pine = (x, y, k, dark) => {
+      const tall = Math.round(15 * k); box(x - k / 2, y - k, k, 2 * k, '#4a2c22');
+      for (let r = 0; r < tall; r++) { const half = (r % (5 * k) + 1) * .55 + r * .28; box(x - half, y - tall + r - k, half * 2, 1, r % Math.ceil(5 * k) < 1.5 * k ? '#dfeaf5' : dark ? '#1d4038' : '#28594a'); }
+    };
+    for (let i = 0; i < w / (4 * s); i++) pine(i * 4.3 * s, land + 2 * s, (.45 + rnd(i + 9) * .35) * s, true);
+    for (let x = 0; x < w; x++) { // snowy ground
+      const top = land + 2 * Math.sin(x / s * .05) * s, mid = land + (h - land) * .38 + 3 * Math.sin(x / s * .04 + 2) * s;
+      box(x, top, 1, h, '#8fa5c4'); box(x, mid, 1, h, '#a9bdd6'); box(x, mid, 1, 1, '#d3e0ee');
+    }
+    for (let y = land + 3; y < h; y++) { const d = (y - land) / (h - land), half = (2 + d * 15) * s; box(w / 2 - half + Math.sin(d * 5) * 7 * s, y, half * 2, 1, '#7f93b3'); }
+    const house = (x, y, k, wall, side) => {
+      const bw = 15 * k, bh = 8 * k, rh = 7 * k;
+      g.globalAlpha = .35; box(x - bw * .4, y, bw * .8, 2.5 * k, '#ffc766'); g.globalAlpha = 1;
+      box(x - bw / 2, y - bh, bw, bh, wall); box(x + bw * .28, y - bh, bw * .22, bh, side);
+      box(x + bw * .2, y - bh - rh - 2 * k, 2.4 * k, 6 * k, '#7a3b30'); box(x + bw * .2 - .5 * k, y - bh - rh - 3 * k, 3.4 * k, 1.4 * k, '#fff');
+      for (let r = 0; r < rh; r++) { const half = bw * .22 + r / rh * bw * .38; box(x - half, y - bh - rh + r, half * 2, 1, r > rh * .8 ? '#c3d3e6' : '#f3f8fd'); }
+      box(x - bw * .6, y - bh, bw * 1.2, k * .7, '#5a2c25');
+      box(x - 1.3 * k, y - 5 * k, 2.8 * k, 5 * k, '#5a2320');
+      [-5.4, 2.8].forEach(d => { box(x + d * k, y - 5.5 * k, 2.8 * k, 3 * k, '#ffd36e'); box(x + (d + 1.2) * k, y - 5.5 * k, k * .4, 3 * k, '#8a4a2c'); });
+      for (let i = 0; i < 6; i++) box(x - bw * .5 + i * bw / 5.5, y - bh + k, k * .8, k * .8, ['#ff6257','#ffd36e','#6fdc8c'][i % 3]);
+    };
+    const lamp = (x, y) => { g.globalAlpha = .25; box(x - 3 * s, y - 13 * s, 7 * s, 7 * s, '#ffcf70'); g.globalAlpha = 1; box(x, y - 9 * s, s, 9 * s, '#22333a'); box(x - s, y - 12 * s, 3 * s, 3 * s, '#ffd36e'); box(x - 1.5 * s, y - 13 * s, 4 * s, s, '#f3f8fd'); };
+    const down = h - land, red = ['#a8483c','#7d3330'], tan = ['#c98b52','#9c653c'], green = ['#4f7d68','#386052'];
+    const place = (x, y, k, paint) => house(w * x, land + down * y, k * s, ...paint);
+    place(.3, .14, .6, tan); place(.7, .12, .6, red); place(.16, .2, .75, green); place(.86, .22, .8, tan);
+    pine(w * .4, land + down * .24, .8 * s); pine(w * .6, land + down * .2, .7 * s);
+    place(.24, .45, 1.15, red); place(.8, .48, 1.2, green);
+    lamp(w * .37, land + down * .62); lamp(w * .66, land + down * .7);
+    pine(w * .97, land + down * .66, 1.5 * s); pine(w * .02, land + down * .6, 1.4 * s);
+    place(.1, .9, 1.8, tan); place(.93, .96, 1.9, red);
+    return c;
+  };
+  const snowfall = (g, w, h, t) => { // t in seconds
+    g.fillStyle = '#fff';
+    for (let i = 0; i < w * h / 260; i++) {
+      const size = rnd(i + .2) > .85 ? 2 : 1, x = rnd(i) * w + Math.sin(t * .6 + i) * 3, y = (rnd(i + .5) * h + t * (5 + rnd(i + .8) * 9)) % h;
+      g.globalAlpha = .45 + rnd(i + .1) * .5; g.fillRect(Math.round(x), Math.round(y), size, size);
+    }
+    g.globalAlpha = 1;
+  };
+  const sky = $('#photo'), sg = sky.getContext('2d');
+  let backdrop;
+  const paintSky = t => { sg.drawImage(backdrop, 0, 0); snowfall(sg, sky.width, sky.height, t); };
+  const fitSky = () => { const px = innerWidth < 600 ? 3 : 4; sky.width = Math.ceil(sky.clientWidth / px) || 1; sky.height = Math.ceil(sky.clientHeight / px) || 1; backdrop = village(sky.width, sky.height); paintSky(performance.now() / 1000); };
+  new ResizeObserver(fitSky).observe(sky); fitSky();
+  if (!calm) setInterval(() => { if (!document.hidden) paintSky(performance.now() / 1000); }, 70);
+
+  // Lofi music: the browser plays the notes below into a recording once, then plays that
+  // chords: one per bar, bass note then the chord (60 = middle C). tune: [bar, beat, note]
+  const BARS = 16, SONGS = [
+    {name: 'Lantern light', bpm: 74, drums: 1, rain: 0,
+      chords: [[41,57,60,64,67],[40,55,59,62,67],[38,57,60,64,65],[36,55,59,62,64],[41,57,60,64,67],[43,57,59,62,65],[45,55,59,60,64],[45,55,60,62,64]],
+      tune: [[0,2.5,76],[0,3.5,79],[1,1,74],[2,2.5,72],[2,3.5,76],[3,1,71],[4,2.5,76],[4,3,79],[4,3.5,81],[5,1.5,79],[6,2.5,76],[6,3.5,74],[7,1,72],[9,2.5,71],[9,3.5,74],[10,1,77],[10,2.5,76],[11,1,74],[12,2.5,72],[12,3.5,76],[13,1,74],[13,2.5,71],[14,1,72],[15,2.5,67],[15,3.5,69]]},
+    {name: 'Slow boat', bpm: 66, drums: .8, rain: 0,
+      chords: [[38,60,64,65,69],[43,59,64,65,69],[36,59,62,64,67],[45,59,60,64,67],[38,60,64,65,69],[43,59,64,65,69],[40,59,62,64,67],[45,61,64,67,71]],
+      tune: [[0,1,81],[0,2.5,79],[1,1,76],[2,1.5,74],[2,2.5,76],[2,3.5,79],[3,2,76],[4,1,77],[4,2.5,76],[5,1,74],[6,1.5,71],[6,3,74],[7,1,73],[8,2,69],[8,3.5,72],[9,1.5,76],[10,2.5,74],[11,1,72],[12,1,81],[12,2.5,79],[13,1,76],[14,1.5,79],[14,3,74],[15,1,76]]},
+    {name: 'Late bridge', bpm: 82, drums: 1, rain: 0,
+      chords: [[44,60,63,67,70],[43,58,62,65,70],[36,58,62,63,67],[46,58,62,65,68]],
+      tune: [[0,1,75],[0,1.5,77],[0,2.5,79],[1,1.5,77],[2,1,75],[2,2.5,72],[3,1,74],[4,1,79],[4,1.5,82],[4,2.5,84],[5,1.5,82],[6,1,79],[6,2.5,75],[7,1.5,77],[9,2.5,74],[9,3.5,77],[10,1.5,75],[11,2.5,70],[12,1,75],[12,1.5,77],[12,2.5,79],[13,1.5,82],[14,1,79],[14,2.5,75],[15,1.5,74]]},
+    {name: 'Rain on the canal', bpm: 62, drums: 0, rain: 1,
+      chords: [[41,57,60,64,67],[45,55,59,60,64],[36,55,59,62,64],[43,55,59,62,64]],
+      tune: [[0,2,76],[1,1,79],[1,3,76],[2,2,74],[3,2.5,71],[4,2,72],[5,1,76],[5,3,79],[6,2,83],[7,2,79],[8,2,81],[9,1,79],[9,3,76],[10,2,74],[12,2,72],[13,1,76],[14,2,71],[15,2,67]]},
+  ];
+  const rate = 44100;
+  const makeBar = (s, b, noise) => { // records one bar, plus 4 seconds for its notes to fade
+    const beat = 60 / s.bpm, bar = beat * 4;
+    const c = new OfflineAudioContext(2, Math.ceil((bar + 4) * rate), rate);
+    // Everything goes through a soft filter and a slightly wobbly "tape"
+    const mix = c.createBiquadFilter(), tape = c.createDelay(), wow = c.createOscillator(), depth = c.createGain();
+    mix.type = 'lowpass'; mix.frequency.value = 3400; mix.Q.value = .3;
+    tape.delayTime.value = .012; wow.frequency.value = 2 / bar; depth.gain.value = .0016;
+    wow.connect(depth).connect(tape.delayTime); wow.start(); mix.connect(tape).connect(c.destination);
+    // One sound: quick rise to its volume, then a fade out
+    const shape = (from, to, t, vol, fade, pan = 0) => {
+      const g = c.createGain(), p = c.createStereoPanner();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.setTargetAtTime(0, t + .008, fade / 4);
+      p.pan.value = pan; to.connect(g).connect(p).connect(mix); from.start(t); from.stop(t + fade * 1.6);
+    };
+    const tone = (note, t, vol, fade, pan, times = 1) => {
+      const o = c.createOscillator(); o.frequency.value = 440 * 2 ** ((note - 69) / 12) * times; shape(o, o, t, vol, fade, pan); return o;
+    };
+    const key = (note, t, vol, fade, pan) => { tone(note, t, vol, fade, pan); tone(note, t, vol * .22, fade * .4, pan, 2); tone(note, t, vol * .07, .3, pan, 4); };
+    const hiss = (t, vol, fade, type, freq) => {
+      const n = c.createBufferSource(), f = c.createBiquadFilter();
+      n.buffer = noise; n.loop = true; f.type = type; f.frequency.value = freq; n.connect(f); shape(n, f, t, vol, fade);
+    };
+    const [bass, ...chord] = s.chords[b % s.chords.length], swing = beat * .62;
+    chord.forEach((n, i) => { key(n, i * .018, .085, 3.2, i * .2 - .3); key(n, beat * 2 + swing + i * .01, .045, 1.6, i * .2 - .3); });
+    tone(bass, 0, .24, 1.8); tone(bass, beat * 2 + swing, .17, 1);
+    if (s.drums) {
+    [0, beat * 2 + swing].forEach(t => { const o = tone(33, t, .5 * s.drums, .32); o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(46, t + .09); });
+    [1, 3].forEach(k => { hiss(k * beat + .012, .2 * s.drums, .2, 'bandpass', 1700); tone(55, k * beat + .012, .07, .12); });
+    for (let k = 0; k < 4; k++) { hiss(k * beat, .07, .06, 'highpass', 6000); hiss(k * beat + swing, .045, .09, 'highpass', 6000); }
+    }
+    s.tune.filter(n => n[0] === b).forEach(([, k, n]) => { const t = (k % 1 ? Math.floor(k) + .62 : k) * beat; key(n, t, .075, 2, .15); key(n, t + beat * .75, .022, 1.6, -.35); });
+    return c.startRendering();
+  };
+  const makeSong = async s => {
+    const bar = 240 / s.bpm;
+    const noise = new AudioBuffer({length: rate, sampleRate: rate}), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const bars = await Promise.all(Array.from({length: BARS}, (_, b) => makeBar(s, b, noise)));
+    // Join the bars; the last fade wraps round to the start so the loop has no gap
+    const end = Math.round(bar * BARS * rate), song = new AudioBuffer({length: end, numberOfChannels: 2, sampleRate: rate});
+    for (let ch = 0; ch < 2; ch++) {
+      const d = song.getChannelData(ch);
+      bars.forEach((r, b) => { const from = Math.round(b * bar * rate); r.getChannelData(ch).forEach((v, i) => d[(from + i) % end] += v); });
+    }
+    // Vinyl crackle
+    for (let n = 0; n < 260; n++) {
+      const at = Math.floor(Math.random() * end), vol = Math.random() ** 3 * .06;
+      for (let i = 0; i < 90; i++) for (let ch = 0; ch < 2; ch++) song.getChannelData(ch)[(at + i) % end] += (Math.random() * 2 - 1) * vol * Math.exp(-i / 18);
+    }
+    // Rain: softened noise, a different one in each ear
+    if (s.rain) for (let ch = 0; ch < 2; ch++) {
+      const d = song.getChannelData(ch); let low = 0;
+      for (let i = 0; i < end; i++) { low += .18 * (Math.random() * 2 - 1 - low); d[i] += low * .06 * s.rain; }
+    }
+    return song;
+  };
+
+  // The radio
+  const box = $('#music'), topPlay = $('[data-play]'), slider = $('#volume'), arm = $('#arm'), disc = $('#disc');
+  const made = [];
+  let audio, out, meter, bins, src, now = 0, began = 0, repeat = false, busy = false;
+  SONGS.forEach((s, i) => { // number buttons in an arc round the record
+    const a = (-120 + i * 180 / (SONGS.length - 1)) * Math.PI / 180, b = document.createElement('button');
+    b.className = 'pick'; b.textContent = i + 1; b.setAttribute('aria-label', `Song ${i + 1}: ${s.name}`);
+    b.style.left = 50 + 46 * Math.sin(a) + '%'; b.style.top = 50 - 46 * Math.cos(a) + '%';
+    b.onclick = () => play(i); $('.deck').append(b);
+  });
+  const BANDS = [[60,'60',-70],[170,'170',-75],[310,'310',-75],[600,'600',-85],[1000,'1K',-95],[3000,'3K',-105],[8000,'8K',-112]]; // pitch, label, quietest level shown
+  $('.tubes').innerHTML = BANDS.map(() => '<em>❄\uFE0E</em>').join('') + BANDS.map(() => '<div class="tube"><i></i><b></b></div>').join('') + BANDS.map(b => `<span>${b[1]}</span>`).join('');
+  const tubes = [...all('.tube')], level = BANDS.map(() => 0), peak = BANDS.map(() => 0);
+
+  const show = text => {
+    const on = !!src && audio.state === 'running';
+    box.classList.toggle('on', on); $('#play').setAttribute('aria-label', on ? 'Pause' : 'Play');
+    topPlay.textContent = text || (on ? 'Stop music' : 'Play music');
+    $('#track').textContent = text || SONGS[now].name;
+    all('.pick').forEach((b, i) => b.setAttribute('aria-pressed', i === now));
+    if (on) wake();
+  };
+  const setVolume = () => { if (out) out.gain.setTargetAtTime((slider.value / 100) ** 2 * 1.6, audio.currentTime, .03); };
+  slider.oninput = setVolume;
+  const play = async i => {
+    if (busy) return;
+    busy = true;
+    try {
+      if (!audio) {
+        const a = new AudioContext(); out = a.createGain(); out.gain.value = 0;
+        meter = a.createAnalyser(); meter.minDecibels = -120; meter.maxDecibels = -20; meter.smoothingTimeConstant = .75; bins = new Uint8Array(meter.frequencyBinCount);
+        meter.connect(out).connect(a.destination); audio = a; setVolume();
+      }
+      const ready = audio.resume();
+      if (!made[i]) { show('Loading...'); made[i] = await makeSong(SONGS[i]); }
+      if (src) { src.onended = null; src.stop(); }
+      src = audio.createBufferSource(); src.buffer = made[i]; src.loop = repeat; src.connect(meter);
+      src.onended = () => play((now + 1) % SONGS.length);
+      src.start(); began = audio.currentTime; now = i; await ready; show();
+    } catch { show('Sound unavailable'); }
+    busy = false;
+  };
+  const toggle = async () => {
+    if (busy) return;
+    if (!src) return play(now);
+    await (audio.state === 'running' ? audio.suspend() : audio.resume()); show();
+  };
+  topPlay.onclick = $('#play').onclick = toggle;
+  $('#next').onclick = () => play((now + 1) % SONGS.length);
+  $('#prev').onclick = () => play((now + SONGS.length - 1) % SONGS.length);
+  $('#repeat').onclick = e => { repeat = !repeat; if (src) src.loop = repeat; e.currentTarget.setAttribute('aria-pressed', repeat); };
+
+  // Videos: play inside the page. From a file on your computer YouTube refuses that, so the link opens YouTube instead
+  const stops = []; // one per video: puts its cover picture back
+  const stopVideos = () => stops.forEach(stop => stop());
+  all('.video').forEach(v => {
+    const cover = [...v.childNodes];
+    stops.push(() => { if (v.querySelector('iframe')) v.replaceChildren(...cover); });
+    v.onclick = e => {
+      if (audio?.state === 'running') toggle(); // lofi off while the video plays
+      if (!location.protocol.startsWith('http')) return;
+      e.preventDefault(); stopVideos();
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${v.dataset.video}?autoplay=1`; f.title = v.getAttribute('aria-label');
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      v.replaceChildren(f); f.focus();
+    };
+  });
+  addEventListener('hashchange', stopVideos); // also when leaving the page
+
+  // The screen: the village, with a Christmas tree of lights that follows the music
+  const scene = $('#scene'), g = scene.getContext('2d');
+  const BAUBLES = ['#ff5d5d', '#ffd36e', '#7fe3ff', '#ff9ad5', '#ffffff'];
+  let town;
+  const draw = t => {
+    const w = scene.width, h = scene.height;
+    if (!town) return;
+    g.globalAlpha = 1; g.drawImage(town, 0, 0);
+    g.fillStyle = '#0a1238'; g.globalAlpha = .35; g.fillRect(0, 0, w, h);
+    snowfall(g, w, h, t);
+    const mid = Math.round(w / 2), top = Math.round(Math.max(h * .86, 97)) - 31 * 3;
+    const dot = (x, y, col, light) => { g.fillStyle = col; g.globalAlpha = light; g.fillRect(mid + x * 3 - 1, top + y * 3, 2, 2); };
+    [[0], [-2,-1,0,1,2], [-1,0,1], [-1,1]].forEach((xs, y) => xs.forEach(x => dot(x, y, '#ffe27a', .7 + level[0] * .3)));
+    for (let n = 0; n < 5; n++) for (let r = 0; r < 5; r++) {
+      const half = Math.round(1 + n * 1.7 + r * .9), y = 4 + n * 5 + r;
+      for (let x = -half; x <= half; x++) {
+        const k = rnd(x * 3.7 + y * 11.3), blink = .5 + .5 * Math.sin(t * 3 + k * 40);
+        if (k > .74) dot(x, y, BAUBLES[Math.floor(k * 997) % 5], Math.min(1, .45 + blink * .2 + level[4 - n] * .5));
+        else dot(x, y, r === 4 ? '#3fae6e' : '#2c8a5a', Math.min(1, .7 + level[4 - n] * .3));
+      }
+    }
+    for (let y = 29; y < 31; y++) for (let x = -1; x <= 1; x++) dot(x, y, '#9a6240', 1);
+    [[-9,'#d6453f','#ffe7b8'], [-5,'#3b78c2','#fff'], [4,'#e0a43a','#a8283a'], [8,'#3f9a63','#ffe7b8']].forEach(([x, col, bow]) => { // presents
+      for (let i = 0; i < 3; i++) for (let y = 28; y < 31; y++) dot(x + i - 1, y, i === 1 ? bow : col, .95);
+    });
+    g.globalAlpha = 1;
+  };
+  const fit = () => { const r = scene.getBoundingClientRect(), px = r.width < 600 ? 2 : 3; if (!r.width) return; scene.width = r.width / px; scene.height = r.height / px; town = village(scene.width, scene.height); draw(0); };
+  new ResizeObserver(fit).observe(scene);
+
+  let frame = 0, last = 0, turn = 0;
+  const step = ms => {
+    const on = audio.state === 'running', dt = Math.min(.1, (ms - last) / 1000); last = ms;
+    if (on) meter.getByteFrequencyData(bins);
+    BANDS.forEach(([hz, , quiet], i) => {
+      const at = hz / audio.sampleRate * meter.fftSize, from = Math.max(1, Math.floor(at * .75)), to = Math.ceil(at * 1.35);
+      let top = 0; if (on) for (let j = from; j <= to; j++) top = Math.max(top, bins[j]);
+      level[i] = on ? Math.max(0, Math.min(1, (top / 2.55 - 120 - quiet) / 48)) : Math.max(0, level[i] - dt * 1.5);
+      peak[i] = Math.max(level[i], peak[i] - dt * .45);
+      tubes[i].style.setProperty('--l', .06 + level[i] * .86); tubes[i].style.setProperty('--p', .06 + peak[i] * .86);
+    });
+    box.style.setProperty('--beat', level[0].toFixed(2));
+    if (on && !calm) { turn = (turn + dt * 120) % 360; disc.style.transform = `rotate(${turn}deg)`; }
+    const length = src.buffer.duration, done = (audio.currentTime - began) % length / length;
+    arm.style.transform = `rotate(${on ? 38.8 - 21.3 * done : 60}deg)`; // outer groove to inner groove
+    draw(calm ? 0 : ms / 1000);
+    frame = on || peak.some(p => p > 0) ? requestAnimationFrame(step) : 0;
+  };
+  const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(step); } };
+  show();
+}
+</script>
+</body>
+</html>
